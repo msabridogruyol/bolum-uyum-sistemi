@@ -18,3 +18,5 @@ reportlab>=4.2
 python-pptx==1.0.2
 pypdf>=4.0
 rl_accel==0.9.1   # [2026-11-04] ReportLab C hızlandırıcısı (PDF çizimi)
+pillow>=10.0   # [2026-12-11] deneme sonuç görseli okuma (OCR ön-işleme)
+pytesseract==0.3.13   # [2026-12-11] deneme sonuç görselinden net aktarımı; sistem paketi tesseract-ocr + tur gerekir (Aptfile)

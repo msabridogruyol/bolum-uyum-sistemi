@@ -1,6 +1,6 @@
 // [2026-10-10] Net Takibi — denemelerim (net grafiği + ders özeti), konu takibi ve hedef programa göre net kıyası.
 // Hedef netler YÖK Atlas Net Sihirbazı'ndan: geçen yıl o programa yerleşen SON öğrencinin netleri (+ önceki yıllar).
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { api } from '../api/client'
 
@@ -96,6 +96,9 @@ function DenemeFormu({ yapi, onKaydet, onVazgec }) {
   const [hata, setHata] = useState(null)
   const [bekle, setBekle] = useState(false)
   const [brans, setBrans] = useState(false)   // [2026-11-24] TYT Fen'i Fizik/Kimya/Biyoloji olarak gir
+  const [gorselBekle, setGorselBekle] = useState(false)   // [2026-12-11] sonuç görselinden doldur
+  const [uyarilar, setUyarilar] = useState([])
+  const dosyaRef = useRef(null)
   const temelTestler = yapi.testler.filter((t) => t.oturum === f.oturum)
   const fenBrans = (yapi.brans_testleri || {}).tyt_fen || []
   const bransAcik = brans && f.oturum === 'TYT' && fenBrans.length > 0
@@ -106,6 +109,35 @@ function DenemeFormu({ yapi, onKaydet, onVazgec }) {
   const net = (k) => { const d = Number(f.dersler[k]?.d || 0), y = Number(f.dersler[k]?.y || 0); return d - y / 4 }
   const asim = (t) => Number(f.dersler[t.kod]?.d || 0) + Number(f.dersler[t.kod]?.y || 0) > t.soru
   const toplam = testler.reduce((a, t) => a + net(t.kod), 0)
+  async function gorseldenDoldur(e) {
+    const dosya = e.target.files?.[0]; e.target.value = ''
+    if (!dosya) return
+    if (dosya.size > 6 * 1024 * 1024) return setHata('Görsel en fazla 6 MB olabilir.')
+    setHata(null); setUyarilar([]); setGorselBekle(true)
+    try {
+      const b64 = await new Promise((res, rej) => {
+        const r = new FileReader()
+        r.onload = () => res(String(r.result).split(',')[1])
+        r.onerror = () => rej(new Error('okunamadı'))
+        r.readAsDataURL(dosya)
+      })
+      const sonuc = await api.netDenemeGorselOku(f.oturum, b64)
+      const okunan = sonuc.dersler || []
+      const bransVar = okunan.some((d) => fenBrans.some((b) => b.kod === d.kod))
+      if (bransVar) setBrans(true)
+      setF((p) => {
+        const d = { ...p.dersler }
+        if (bransVar) delete d.tyt_fen
+        okunan.forEach((x) => { d[x.kod] = { d: x.d, y: x.y } })
+        return { ...p, dersler: d }
+      })
+      setUyarilar(sonuc.uyarilar || [])
+      if (!okunan.length && !(sonuc.uyarilar || []).length) setHata('Görselde ders okunamadı. Sonuçları elle girebilirsin.')
+    } catch (er) {
+      setHata(er.detail || 'Görsel okunamadı. Daha net, dik bir görsel dene ya da sonuçları elle gir.')
+    }
+    setGorselBekle(false)
+  }
   async function kaydet(e) {
     e.preventDefault(); setHata(null)
     const dersler = Object.fromEntries(testler.filter((t) => f.dersler[t.kod] && (f.dersler[t.kod].d !== '' || f.dersler[t.kod].y !== ''))
@@ -133,6 +165,14 @@ function DenemeFormu({ yapi, onKaydet, onVazgec }) {
           TYT Fen'i branş olarak gir (Fizik / Kimya / Biyoloji)
         </label>
       )}
+      <div className="nt-gorsel-al">
+        <input ref={dosyaRef} type="file" accept="image/*" hidden onChange={gorseldenDoldur} />
+        <button type="button" className="btn sec" disabled={gorselBekle} onClick={() => dosyaRef.current?.click()}>
+          {gorselBekle ? <span className="spin" /> : '📷 Sonuç görselinden doldur'}
+        </button>
+        <span className="yp-ince">Seçili oturum <b>{f.oturum}</b> için tabloyu okur. Doldurduktan sonra kaydetmeden kontrol et.</span>
+      </div>
+      {uyarilar.length > 0 && <div className="nt-uyari">{uyarilar.map((u, i) => <div key={i}>⚠ {u}</div>)}</div>}
       <table className="nt-form-tablo">
         <thead><tr><th>Ders</th><th>Soru</th><th>Doğru</th><th>Yanlış</th><th>Boş</th><th>Net</th></tr></thead>
         <tbody>

@@ -436,6 +436,7 @@ export const api = {
   netYapi: () => get('/ogrenci/net/yapi'),
   netDenemeler: () => get('/ogrenci/net/denemeler'),
   netDenemeEkle: (v) => post('/ogrenci/net/denemeler', v),
+  netDenemeGorselOku: (oturum, icerik_base64) => post('/ogrenci/net/deneme-gorsel-oku', { oturum, icerik_base64 }),   // [2026-12-11] sonuç görselinden net
   netDenemeSil: (id) => del(`/ogrenci/net/denemeler/${id}`),
   netKonular: () => get('/ogrenci/net/konular'),
   netKonuGuncelle: (ders, konu, durum) => put('/ogrenci/net/konular', { ders, konu, durum }),
