@@ -136,6 +136,40 @@ def deneme_ekle(istek: DenemeIstek, db: Session = Depends(get_db), o: Ogrenci = 
     return _deneme_satiri(r)
 
 
+MAKS_GORSEL_BAYT = 6 * 1024 * 1024   # 6 MB (ham görsel)
+
+
+class GorselIstek(GirdiModeli):
+    oturum: str
+    icerik_base64: str = Field(max_length=12_000_000)   # ~6 MB görselin base64'ü
+
+
+@router.post("/deneme-gorsel-oku")
+def deneme_gorsel_oku(istek: GorselIstek, o: Ogrenci = Depends(get_mevcut_ogrenci)):
+    """Deneme sonuç tablosunun görselini okuyup net formuna döner (KAYDETMEZ; öğrenci onaylar)."""
+    import base64
+    from app.core.deneme_gorsel import OkumaKapali, sonuc_tablosu_coz
+    if istek.oturum not in ("TYT", "AYT", "YDT"):
+        raise HTTPException(400, "Oturum TYT, AYT ya da YDT olmalı.")
+    try:
+        ham = base64.b64decode(istek.icerik_base64.split(",")[-1], validate=False)
+    except Exception:
+        raise HTTPException(400, "Görsel çözülemedi.")
+    if not ham:
+        raise HTTPException(400, "Boş dosya.")
+    if len(ham) > MAKS_GORSEL_BAYT:
+        raise HTTPException(400, "Görsel en fazla 6 MB olabilir.")
+    try:
+        return sonuc_tablosu_coz(ham, istek.oturum)
+    except OkumaKapali:
+        raise HTTPException(503, "Görselden okuma şu an kullanılamıyor; sonuçları elle girebilirsin.")
+    except HTTPException:
+        raise
+    except Exception:
+        _log.exception("deneme görsel okuma hatası")
+        raise HTTPException(400, "Görsel okunamadı. Daha net, dik bir görsel dene ya da sonuçları elle gir.")
+
+
 @router.delete("/denemeler/{deneme_id}", status_code=204)
 def deneme_sil(deneme_id: int, db: Session = Depends(get_db), o: Ogrenci = Depends(get_mevcut_ogrenci)):
     okul = db.execute(text("SELECT okul_deneme_id FROM ogrenci_denemeleri WHERE id = :i AND ogrenci_id = :o"), {"i": deneme_id, "o": o.id}).first()

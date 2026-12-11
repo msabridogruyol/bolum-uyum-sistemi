@@ -3619,3 +3619,6 @@ ul.secim-panel.secim-liste{padding:6px;max-height:320px}
 /* [2026-11-24] Deneme net girişinde / okul şablonunda TYT Fen branş seçeneği */
 .nt-brans-sec{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--sol,#7A7157);cursor:pointer;margin:2px 0 10px}
 .nt-brans-sec input{width:16px;height:16px}
+.nt-gorsel-al{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 10px}
+.nt-gorsel-al .yp-ince{margin:0}
+.nt-uyari{background:#FDF3E7;border:1px solid #F0C89B;border-radius:8px;padding:8px 12px;margin:0 0 10px;font-size:13px;color:#8A5A1E;display:flex;flex-direction:column;gap:4px}
