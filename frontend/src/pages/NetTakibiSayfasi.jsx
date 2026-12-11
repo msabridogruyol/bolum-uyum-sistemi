@@ -5,7 +5,7 @@ import { useSearchParams } from 'react-router-dom'
 import { api } from '../api/client'
 
 const OTURUM_RENK = { TYT: 'var(--kt-izleme)', AYT: 'var(--kt-kitap)', YDT: 'var(--kt-kurs)' }
-const SEKMELER = [['denemeler', '📝 Denemelerim'], ['konular', '📚 Konu Takibi'], ['hedef', '🎯 Hedefe Göre']]
+const SEKMELER = [['denemeler', '📝 Denemelerim'], ['konular', '📚 Konu Takibi'], ['hedef', '🎯 Hedefe Göre'], ['yanlis', '🔁 Yanlış Defteri']]
 const KONU_DURUM = [
   { k: 'baslamadi', ad: 'Başlamadım', ikon: '○' },
   { k: 'calisiyor', ad: 'Çalışıyorum', ikon: '◐' },
@@ -442,6 +442,82 @@ export default function NetTakibiSayfasi() {
       {sekme === 'denemeler' && <DenemelerSekmesi yapi={yapi} denemeler={denemeler} kiyas={kiyas} yenile={yenile} />}
       {sekme === 'konular' && <KonularSekmesi yapi={yapi} durumlar={durumlar} setDurumlar={setDurumlar} baslangicDers={konuDers} />}
       {sekme === 'hedef' && <HedefSekmesi yapi={yapi} kiyas={kiyas} durumlar={durumlar} yenile={yenile} konuyaGit={(dk) => { setKonuDers(dk); git('konular') }} />}
+      {sekme === 'yanlis' && <YanlisDefteriSekmesi yapi={yapi} />}
+    </div>
+  )
+}
+
+function YanlisDefteriSekmesi({ yapi }) {
+  const [veri, setVeri] = useState(null)
+  const [hata, setHata] = useState(null)
+  const [form, setForm] = useState({ ders: '', konu: '', not_metni: '', kaynak: '' })
+  const [bekle, setBekle] = useState(false)
+  const dersler = yapi.testler || []
+  const yenile = useCallback(() => { api.yanlisListe().then(setVeri).catch((e) => setHata(e.detail || 'Yükleyemedik.')) }, [])
+  useEffect(() => { yenile() }, [yenile])
+
+  async function ekle(e) {
+    e.preventDefault(); setHata(null)
+    if (!form.ders) return setHata('Ders seç.')
+    setBekle(true)
+    try {
+      await api.yanlisEkle({ ders: form.ders, konu: form.konu || undefined, not_metni: form.not_metni || undefined, kaynak: form.kaynak || undefined })
+      setForm({ ders: form.ders, konu: '', not_metni: '', kaynak: '' })
+      yenile()
+    } catch (er) { setHata(er.detail || 'Eklenemedi.') }
+    setBekle(false)
+  }
+  async function cozdur(s) { try { await api.yanlisDurum(s.id, !s.cozuldu); yenile() } catch (er) { setHata(er.detail || 'Güncellenemedi.') } }
+  async function sil(s) { try { await api.yanlisSil(s.id); yenile() } catch (er) { setHata(er.detail || 'Silinemedi.') } }
+
+  if (!veri) return <div className="bos-durum yukleniyor">Yükleniyor…</div>
+  const bekleyenler = veri.sorular.filter((s) => !s.cozuldu)
+  const cozulenler = veri.sorular.filter((s) => s.cozuldu)
+  return (
+    <div className="yd-sarmal">
+      <p className="yp-ince">Yanlış yaptığın ya da tekrar etmek istediğin soruları buraya ekle; konu bazlı toplanır, çözünce işaretle. Deneme çözerken de buraya not düşebilirsin.</p>
+      <form className="card yd-form" onSubmit={ekle}>
+        <div className="yd-form-satir">
+          <select value={form.ders} onChange={(e) => setForm({ ...form, ders: e.target.value })} aria-label="Ders">
+            <option value="">Ders seç…</option>
+            {dersler.map((t) => <option key={t.kod} value={t.kod}>{t.oturum} {t.ad}</option>)}
+          </select>
+          <input value={form.konu} onChange={(e) => setForm({ ...form, konu: e.target.value })} placeholder="Konu (örn. Problemler)" maxLength={200} />
+          <input value={form.kaynak} onChange={(e) => setForm({ ...form, kaynak: e.target.value })} placeholder="Kaynak (örn. 7. deneme)" maxLength={200} />
+        </div>
+        <input value={form.not_metni} onChange={(e) => setForm({ ...form, not_metni: e.target.value })} placeholder="Not — neyi karıştırdın? (isteğe bağlı)" maxLength={1000} />
+        {hata && <div className="auth-error">{hata}</div>}
+        <button className="btn" disabled={bekle}>{bekle ? <span className="spin" /> : 'Deftere ekle'}</button>
+      </form>
+
+      {veri.ders_ozet.length > 0 && (
+        <div className="yd-ozet">{veri.ders_ozet.map((d) => <span key={d.ders} className="yd-rozet">{d.ders_ad}: <b>{d.bekleyen}</b></span>)}</div>
+      )}
+
+      {bekleyenler.length === 0 && cozulenler.length === 0 && <div className="bos-durum">Defterin boş. Yanlışlarını ekleyerek tekrar listesi oluştur.</div>}
+
+      {bekleyenler.length > 0 && <div className="yd-baslik">Tekrar edilecek ({bekleyenler.length})</div>}
+      {bekleyenler.map((s) => (
+        <div key={s.id} className="yd-kart">
+          <div className="yd-kart-ust"><b>{s.ders_ad}</b>{s.konu && <span className="yd-konu">· {s.konu}</span>}{s.kaynak && <span className="yp-ince"> · {s.kaynak}</span>}</div>
+          {s.not_metni && <div className="yd-not">{s.not_metni}</div>}
+          <div className="yd-islem">
+            <button className="btn sec kucuk" onClick={() => cozdur(s)}>✓ Çözdüm</button>
+            <button className="btn ince kucuk" onClick={() => sil(s)}>Sil</button>
+          </div>
+        </div>
+      ))}
+
+      {cozulenler.length > 0 && <div className="yd-baslik yd-cozulen">Çözülenler ({cozulenler.length})</div>}
+      {cozulenler.map((s) => (
+        <div key={s.id} className="yd-kart yd-kapali">
+          <div className="yd-kart-ust"><b>{s.ders_ad}</b>{s.konu && <span className="yd-konu">· {s.konu}</span>}</div>
+          <div className="yd-islem">
+            <button className="btn ince kucuk" onClick={() => cozdur(s)}>Geri al</button>
+            <button className="btn ince kucuk" onClick={() => sil(s)}>Sil</button>
+          </div>
+        </div>
+      ))}
     </div>
   )
 }
