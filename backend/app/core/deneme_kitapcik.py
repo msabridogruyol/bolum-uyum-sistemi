@@ -36,7 +36,14 @@ class AyirmaKapali(Exception):
 
 
 def ayirma_var() -> bool:
-    return _OCR_VAR and _fitz is not None
+    """OCR (tesseract binary dahil) ve PDF okuyucu kullanılabilir mi?"""
+    if not (_OCR_VAR and _fitz is not None):
+        return False
+    try:
+        pytesseract.get_tesseract_version()
+        return True
+    except Exception:
+        return False
 
 
 # "12." "13)" "14," "15:" gibi soru numarası imleci (sol kenarda, satır başında)
