@@ -19,6 +19,7 @@ from app.api.admin_meslek_yukleme import router as admin_meslek_router
 from app.api.ai_koc import router as ai_koc_router
 from app.api.motivasyon import router as motivasyon_router
 from app.api.net_takibi import router as net_takibi_router
+from app.api.yanlis_sorular import router as yanlis_sorular_router   # [2026-12-11] yanlış soru defteri
 from fastapi import Depends as _Dep
 from app.core.paketler import ogrenci_modulu, okul_modulu   # [2026-10-10] paket / modül koruması
 from app.api.paket_yonetimi import router as paket_router, ogrenci_router as paket_ogrenci_router
@@ -395,6 +396,7 @@ app.include_router(rehberlik_router, dependencies=[_Dep(okul_modulu("rehberlik")
 app.include_router(paket_router)                             # [2026-10-10] paketler (süper admin)
 app.include_router(paket_ogrenci_router)
 app.include_router(net_takibi_router, dependencies=[_Dep(ogrenci_modulu("net_takibi"))])                       # [2026-10-10] deneme, konu takibi, hedef net kıyası
+app.include_router(yanlis_sorular_router, dependencies=[_Dep(ogrenci_modulu("net_takibi"))])                   # [2026-12-11] yanlış soru defteri (net_takibi modülü altında)
 app.include_router(motivasyon_router)                       # [2026-10-10] YKS geri sayımı, mesaj
 app.include_router(akran_router, dependencies=[_Dep(okul_modulu("akran"))])                            # [2026-10-10] akran benzerliği, şube dağılımı, aday öğrenci
 app.include_router(test_hesaplari_router)                    # [2026-10-10] /yonetim/test-hesaplari (süper admin)

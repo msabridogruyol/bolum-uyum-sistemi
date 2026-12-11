@@ -66,6 +66,7 @@ OTOMATIK += ["0100_veli_onaylari"]   # [2026-11-05] veli onay formu kayıtları 
 OTOMATIK += ["0101_erisim_kayitlari"]   # [2026-11-05] erişim kayıtları: kim, ne zaman, kimin verisine (süper admin)
 OTOMATIK += ["0102_kullanim_sureleri"]   # [2026-11-11] menü bazında kullanım süresi (süper admin › Kullanım Analizi)
 OTOMATIK += ["0103_ogrenci_cevrimici_ayari"]   # [2026-11-11] öğrencide çevrim içi listesi okul ayarıyla (varsayılan kapalı)
+OTOMATIK += ["0104_yanlis_sorular"]   # [2026-12-11] öğrenci yanlış soru defteri
 OTOMATIK_GECE = ["0094_gece_indeksleri"]
 KILIT = 2026101001
 
