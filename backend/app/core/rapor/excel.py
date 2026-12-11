@@ -68,9 +68,9 @@ def ogrenci_xlsx(v: dict, netler: bool = True, yonetim: bool = False) -> bytes:
            [[(s[x][i] if i < len(s[x]) else "") for x in "SWOT"] for i in range(n)], [45, 45, 45, 45], renk)
     nt = v.get("netler") if netler else None
     if nt and nt.get("denemeler"):   # [2026-10-10] deneme / net takibi
-        from app.core.sinav_yapisi import TESTLER
-        kodlar = [k for k in TESTLER if any(k in d["dersler"] for d in nt["denemeler"])]
-        _sayfa(wb, "Denemeler", ["Tarih", "Oturum", "Deneme", *[f"{TESTLER[k][1]} net" for k in kodlar], "Toplam net"],
+        from app.core.sinav_yapisi import TUM_TESTLER   # [2026-12-11] branş netleri de sütun olur
+        kodlar = [k for k in TUM_TESTLER if any(k in d["dersler"] for d in nt["denemeler"])]
+        _sayfa(wb, "Denemeler", ["Tarih", "Oturum", "Deneme", *[f"{TUM_TESTLER[k][1]} net" for k in kodlar], "Toplam net"],
                [[d["tarih"], d["oturum"], d.get("ad") or "", *[(d["dersler"].get(k) or {}).get("net") for k in kodlar], d["toplam"]]
                 for d in nt["denemeler"]], [12, 8, 28, *[14] * len(kodlar), 12], renk)
         k = nt.get("kiyas")

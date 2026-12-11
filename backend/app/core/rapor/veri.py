@@ -443,7 +443,7 @@ def okul_raporu_verisi(db: Session, okul_id: int, yonetici, sinif: str | None = 
 # ============================================================================= [2026-10-10] deneme / net verisi
 def net_verisi(db: Session, o: Ogrenci) -> dict | None:
     """Öğrencinin deneme sonuçları, ders ders son/ortalama, konu ilerlemesi ve hedef program kıyası. Hiç veri yoksa None."""
-    from app.core.sinav_yapisi import KONU_DERSLERI, TESTLER
+    from app.core.sinav_yapisi import KONU_DERSLERI, TUM_TESTLER   # [2026-12-11] branş netleri de raporda
     try:
         rows = db.execute(text("SELECT tarih, oturum, ad, dersler, toplam_net FROM ogrenci_denemeleri WHERE ogrenci_id = :o "
                                "ORDER BY tarih, id"), {"o": o.id}).all()
@@ -466,7 +466,7 @@ def net_verisi(db: Session, o: Ogrenci) -> dict | None:
                           "en_iyi": max(d["toplam"] for d in l), "ort3": yuvarla(sum(son3) / len(son3), 2),
                           "degisim": yuvarla(l[-1]["toplam"] - l[0]["toplam"], 2), "seri": [(d["tarih"], d["toplam"]) for d in l]})
     dersler = []
-    for kod, (ot, ad, soru, _) in TESTLER.items():
+    for kod, (ot, ad, soru, _) in TUM_TESTLER.items():
         v = [d["dersler"][kod]["net"] for d in denemeler if kod in d["dersler"]]
         if v:
             dersler.append({"kod": kod, "oturum": ot, "ad": ad, "soru": soru, "son": v[-1], "onceki": v[-2] if len(v) > 1 else None,
@@ -502,7 +502,7 @@ def net_verisi(db: Session, o: Ogrenci) -> dict | None:
 
 def okul_net_ozeti(db: Session, ogrenci_idler: list) -> dict:
     """Okul / şube raporu için: deneme giren öğrenci sayısı, son TYT/AYT ortalamaları ve öğrenci başına son netler."""
-    from app.core.sinav_yapisi import TESTLER
+    from app.core.sinav_yapisi import TUM_TESTLER   # [2026-12-11] okul özetinde branş kırılımı
     if not ogrenci_idler:
         return {"ogrenci": {}, "giren": 0}
     try:
@@ -525,8 +525,8 @@ def okul_net_ozeti(db: Session, ogrenci_idler: list) -> dict:
     def ort(ot):   # [2026-10-14] yetkili raporu: küçük grup gizlemesi yok
         v = [x[ot] for x in ogr.values() if ot in x]
         return (yuvarla(sum(v) / len(v), 2), len(v)) if v else (None, 0)
-    dersler = [{"ad": f"{TESTLER[k][0]} {TESTLER[k][1]}", "soru": TESTLER[k][2], "ort": yuvarla(sum(v) / len(v), 2),
-                "n": len(v), "gizli": False} for k, v in ders_top.items() if k in TESTLER]
+    dersler = [{"ad": f"{TUM_TESTLER[k][0]} {TUM_TESTLER[k][1]}", "soru": TUM_TESTLER[k][2], "ort": yuvarla(sum(v) / len(v), 2),
+                "n": len(v), "gizli": False} for k, v in ders_top.items() if k in TUM_TESTLER]
     tyt, ayt = ort("TYT"), ort("AYT")
     return {"ogrenci": ogr, "giren": len(ogr), "toplam_deneme": sum(sayilar.values()), "tyt": tyt, "ayt": ayt, "dersler": dersler,
             "gizli": any(d["gizli"] for d in dersler) or any(x[1] and x[0] is None for x in (tyt, ayt))}
