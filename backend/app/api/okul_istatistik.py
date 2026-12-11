@@ -378,7 +378,7 @@ def okul_istatistik_verisi(db: Session, okul_id: int, sinif: str | None = None, 
 
     # ------------------------------------------------------------------ Akademik (okul denemeleri)
     if "okul_denemeleri" in moduller and ids:
-        from app.core.sinav_yapisi import TESTLER
+        from app.core.sinav_yapisi import TUM_TESTLER   # [2026-12-11] branş kırılımı (Fizik/Kimya/Biyoloji) düzgün adlanır
         rows = db.execute(text("""
             SELECT od.id, od.ad, od.tarih, od.oturum, d.toplam_net, d.dersler, o.sinif, o.sube
               FROM okul_denemeleri od JOIN ogrenci_denemeleri d ON d.okul_deneme_id = od.id JOIN ogrenciler o ON o.id = d.ogrenci_id
@@ -401,8 +401,8 @@ def okul_istatistik_verisi(db: Session, okul_id: int, sinif: str | None = None, 
             "oturumlar": sorted(sube_net, key=lambda x: ["TYT", "AYT", "YDT"].index(x) if x in ("TYT", "AYT", "YDT") else 9),
             "subeler": {ot: sorted([{"ad": s, "deger": _ort(l), "katilim": len(l)} for s, l in d.items()], key=lambda x: -(x["deger"] or 0))
                         for ot, d in sube_net.items()},
-            "dersler": {ot: [{"ad": TESTLER[k][1] if k in TESTLER else k, "deger": _ort(l), "soru": TESTLER[k][2] if k in TESTLER else None}
-                             for k, l in sorted(d.items(), key=lambda kv: list(TESTLER).index(kv[0]) if kv[0] in TESTLER else 99)]
+            "dersler": {ot: [{"ad": TUM_TESTLER[k][1] if k in TUM_TESTLER else k, "deger": _ort(l), "soru": TUM_TESTLER[k][2] if k in TUM_TESTLER else None}
+                             for k, l in sorted(d.items(), key=lambda kv: list(TUM_TESTLER).index(kv[0]) if kv[0] in TUM_TESTLER else 99)]
                         for ot, d in ders_net.items()},
         }
     if "net_takibi" in moduller and ids:
