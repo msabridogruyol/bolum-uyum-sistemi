@@ -23,7 +23,8 @@ from guvenli_npy import metin_listesi_kaydet, metin_listesi_oku  # noqa: E402  [
 
 KOK = Path(__file__).resolve().parents[1]
 ONB, VERI, RAPOR = KOK / "onbellek", KOK / "veri", KOK / "cikti" / "rapor"
-MODELLER = ["model_a", "model_b", "model_c"]
+from embedding_saglayici import aktif_modeller   # [2026-12-12] A/B: BUS_MODELLER ile değişir
+MODELLER = list(aktif_modeller())
 GENEL = {"ve", "ile", "bilimleri", "bilimi", "mühendisliği", "öğretmenliği", "yönetimi", "işletmeciliği", "teknolojileri",
          "teknolojisi", "eğitimi", "tasarımı", "sistemleri", "uluslararası", "programcılığı", "uygulamaları", "sanatları"}
 

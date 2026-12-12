@@ -138,7 +138,8 @@ def main():
 
     YEDEK.mkdir(exist_ok=True)
     damga = datetime.now().strftime("%Y%m%d_%H%M")
-    for m in ("model_a", "model_b", "model_c"):
+    from embedding_saglayici import aktif_modeller
+    for m in aktif_modeller():   # [2026-12-12] A/B: BUS_MODELLER ile değişir
         eski = ONB / f"bolumler_{m}.npy"
         if eski.exists():
             shutil.copy(eski, YEDEK / f"bolumler_{m}_{damga}.npy")

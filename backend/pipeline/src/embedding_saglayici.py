@@ -40,7 +40,31 @@ MODEL_TANIMLARI = {
     "model_b": "emrecan/bert-base-turkish-cased-mean-nli-stsb-tr",  # düz BERT, Türkçe
     "model_c": "BAAI/bge-large-en-v1.5",  # Uluslararası, İngilizce — metinler önce
                                             # ceviri.py ile İngilizceye çevrilir (bkz. m4_meslek_embedding.py)
+    "bilge": "BILGEM-AI/Bilge-embedding-1B",  # [2026-12-12] TÜBİTAK BİLGE, Türkçe-yerli, ~1,3B.
+                                              # Türkçe metin (p_tr) kullanır (çeviri gerekmez).
+                                              # Bilge Community License (ticari serbest; "Bilge ile
+                                              # geliştirilmiştir" atfı adoption'da eklenir).
 }
+
+# [2026-12-12] A/B için aktif model kümesi tek yerden. Varsayılan mevcut 3 model (davranış değişmez).
+# Ortam değişkeniyle değiştirilir, ör:
+#   BUS_MODELLER="model_a,model_b,bilge"          (model_c yerine Bilge — önerilen ilk deney)
+#   BUS_MODELLER="model_a,model_b,model_c,bilge"  (Bilge 4. model)
+# Not: yalnızca MODEL_TANIMLARI'ndaki adlar geçerlidir.
+_VARSAYILAN_MODELLER = ("model_a", "model_b", "model_c")
+
+
+def aktif_modeller() -> tuple:
+    ham = os.environ.get("BUS_MODELLER", "").strip()
+    if not ham:
+        return _VARSAYILAN_MODELLER
+    secilen = tuple(m.strip() for m in ham.split(",") if m.strip())
+    gecersiz = [m for m in secilen if m not in MODEL_TANIMLARI]
+    if gecersiz:
+        raise ValueError(f"BUS_MODELLER'da tanımsız model(ler): {gecersiz}. "
+                         f"Geçerli adlar: {list(MODEL_TANIMLARI)}")
+    return secilen or _VARSAYILAN_MODELLER
+
 
 _yuklu_modeller = {}
 
@@ -83,6 +107,15 @@ def embed_et(metinler: list[str], model_adi: str, batch_size: int = 64,
         if onek == "query":
             metinler = [f"Represent this sentence for searching relevant passages: {m}" for m in metinler]
         # passage tarafına önek eklenmiyor — BAAI/bge-large-en-v1.5 model kartı kuralı
+    elif model_adi == "bilge":
+        # [2026-12-12] Bilge-embedding-1B önek kuralı model kartından ayarlanır.
+        # Birçok talimat-tabanlı embedding modeli query tarafına bir talimat ekler;
+        # Bilge'nin önerdiği önek varsa env ile verilir (yoksa öneksiz — BGE-M3 gibi).
+        #   BUS_BILGE_QUERY_ONEK="Soru: "   BUS_BILGE_PASSAGE_ONEK=""
+        onek_metni = os.environ.get(
+            "BUS_BILGE_QUERY_ONEK" if onek == "query" else "BUS_BILGE_PASSAGE_ONEK", "")
+        if onek_metni:
+            metinler = [f"{onek_metni}{m}" for m in metinler]
 
     return _onbellekli_encode(metinler, model_adi, batch_size)
 
