@@ -35,7 +35,8 @@ ONB, VERI, CIKTI = KOK / "onbellek", KOK / "veri", KOK / "cikti"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from meslek_adlari import ad_duzeltmeleri_oku, bas_harf_duzelt, benzerleri_birlestir, norm, q  # noqa: E402
 
-MODELLER = ("model_a", "model_b", "model_c")
+from embedding_saglayici import aktif_modeller   # [2026-12-12] A/B: BUS_MODELLER ile değişir
+MODELLER = aktif_modeller()
 BOLUM_BASINA, Z_ESIGI = 5, 1.0
 
 

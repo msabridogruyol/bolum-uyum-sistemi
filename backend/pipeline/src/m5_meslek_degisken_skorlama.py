@@ -53,13 +53,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from guvenli_npy import metin_listesi_kaydet, metin_listesi_oku  # noqa: E402  [2026-11-04] pickle'sız ad listeleri
 from pathlib import Path
 
-from embedding_saglayici import embed_et, MODEL_TANIMLARI
+from embedding_saglayici import embed_et, MODEL_TANIMLARI, aktif_modeller
 
 ONBELLEK_DIZINI = Path(__file__).parent.parent / "onbellek"
 VERI_DIZINI = Path(__file__).parent.parent / "veri"
 CIKTI_DIZINI = Path(__file__).parent.parent / "cikti"
 
-MODEL_ADLARI = ["model_a", "model_b", "model_c"]
+MODEL_ADLARI = list(aktif_modeller())   # [2026-12-12] A/B: BUS_MODELLER ile değişir
 OLCEK_STD = 15.0          # standartlaştırma: 50 + 15·z
 KONTROL_YUKSEK = 75.0     # kontrol: "yüksek olmalı" meslek bu yüzdeliğin üstünde
 KONTROL_DUSUK = 25.0      # kontrol: "düşük olmalı" meslek bu yüzdeliğin altında

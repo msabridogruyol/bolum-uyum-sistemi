@@ -33,7 +33,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from guvenli_npy import metin_listesi_kaydet, metin_listesi_oku  # noqa: E402  [2026-11-04] pickle'sız ad listeleri
 from pathlib import Path
-from embedding_saglayici import embed_et, MODEL_TANIMLARI
+from embedding_saglayici import embed_et, MODEL_TANIMLARI, aktif_modeller
 
 VERI_DIZINI = Path(__file__).parent.parent / "veri"
 ONBELLEK_DIZINI = Path(__file__).parent.parent / "onbellek"
@@ -129,7 +129,8 @@ def calistir():
 
     hesaplanmis_hf_adlari = {}
 
-    for model_adi, hf_adi in MODEL_TANIMLARI.items():
+    for model_adi in aktif_modeller():   # [2026-12-12] yalnızca aktif küme (varsayılan a/b/c; BUS_MODELLER ile değişir)
+        hf_adi = MODEL_TANIMLARI[model_adi]
         onbellek_anahtari = hf_adi.replace("/", "__")
 
         zaten_var = all(

@@ -40,7 +40,8 @@ from guvenli_npy import metin_listesi_kaydet, metin_listesi_oku  # noqa: E402  [
 KOK = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1]
 ONB, VERI, ONET, CIKTI = KOK / "onbellek", KOK / "veri", KOK / "onet", KOK / "cikti"
 RAPOR = CIKTI / "rapor"
-MODELLER = ("model_a", "model_b", "model_c")
+from embedding_saglayici import aktif_modeller   # [2026-12-12] A/B: BUS_MODELLER ile değişir
+MODELLER = aktif_modeller()
 MESLEK_PAYI = 0.70
 ESIK_Z = 1.0          # ikincil bağ için en düşük birleşik skor (z)
 FARK_Z = 0.8          # ikincil bağ en yüksek skordan en çok bu kadar geride olabilir

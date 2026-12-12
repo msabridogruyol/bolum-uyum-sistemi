@@ -61,7 +61,8 @@ from scipy.stats import spearmanr  # noqa: E402
 KOK = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1]
 ONB, VERI, ONET, CIKTI = KOK / "onbellek", KOK / "veri", KOK / "onet", KOK / "cikti"
 RAPOR = CIKTI / "rapor"
-MODELLER = ("model_a", "model_b", "model_c")
+from embedding_saglayici import aktif_modeller   # [2026-12-12] A/B: BUS_MODELLER ile değişir
+MODELLER = aktif_modeller()
 O_NET_PAYI = 0.70
 K1_K4 = "D1 D2 D3 D4 D5 D6 D7 P1 P2 P3 P4 P5 P6 P7 P8 I1 I2 I3 I4 I5 I6 I7 A1 A2 A3 A4 A5 A6 A7 A8 A9".split()
 
